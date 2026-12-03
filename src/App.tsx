@@ -7,7 +7,6 @@ import {Badge} from '@/components/ui/badge';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {Toaster,toast} from 'sonner';
 
-
 type View='login'|'register'|'verify'|'forgot'|'reset'|'analytics'|'sources'|'reviews';
 type SourceId='yandex'|'google'|'2gis';
 type Status='off'|'loading'|'ready'|'error'|'empty';
@@ -25,7 +24,6 @@ function Brand({compact=false}:{compact?:boolean}){return <div className="brand"
 function PlatformLogo({id,small=false}:{id:SourceId;small?:boolean}){return <span className={`platform-logo ${id==='2gis'?'gis':id} ${small?'small':''}`} aria-hidden="true">{id==='yandex'?<MapPin/>:id==='google'?<b>G</b>:<b>2</b>}</span>}
 function Field({label,id,children,hint}:{label:string;id:string;children:ReactNode;hint?:string}){return <div className="field"><Label htmlFor={id}>{label}</Label>{children}{hint&&<span className="field-hint">{hint}</span>}</div>}
 function PasswordField({value,onChange,id='password',label='Пароль'}:{value:string;onChange:(v:string)=>void;id?:string;label?:string}){const[show,setShow]=useState(false);return <Field label={label} id={id}><div className="password-field"><Input id={id} type={show?'text':'password'} value={value} onChange={e=>onChange(e.target.value)} placeholder="Не менее 8 символов" autoComplete={id==='new-password'?'new-password':'current-password'} minLength={8} required/><button type="button" className="password-eye" aria-label={show?'Скрыть пароль':'Показать пароль'} onClick={()=>setShow(!show)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></Field>}
-
 
 export default function App(){
  const[saved]=useState(safeSaved);const[view,setView]=useState<View>(initialView);const[profile,setProfile]=useState<Profile>(saved?.profile||demoProfile);const[sources,setSources]=useState<Record<SourceId,SourceState>>(saved?.sources||emptySources());
@@ -76,3 +74,4 @@ export default function App(){
  </>
 }
 function EmptySection({loading,hasSource,onConnect}:{loading:boolean;hasSource:boolean;onConnect:()=>void}){return <div className="empty-section"><div className="empty-illustration">{loading?<Loader2 className="spin"/>:<MessageSquare/>}<span><MapPin size={22}/></span></div><h2>{loading?'Отзывы скоро появятся':hasSource?'Отзывов пока нет':'Здесь будут отзывы ваших клиентов'}</h2><p>{loading?'Загружаем отзывы с подключённой площадки. Пока можно добавить другие источники.':hasSource?'На подключённых площадках пока нет отзывов. Добавьте другие источники, чтобы собрать полную картину.':'Подключите первую площадку, и мы соберём отзывы о вашей компании в одном месте.'}</p><Button onClick={onConnect}><Plus size={17}/>{loading||hasSource?'Перейти к площадкам':'Подключить площадку'}</Button><div className="empty-platforms">{platforms.map(p=><PlatformLogo id={p.id} small key={p.id}/>)}</div></div>}
+function LoadingPanel({loading,finish}:{loading:string[];finish:()=>void}){return <div className="loading-panel" role="status"><Loader2 className="spin"/><div><strong>Загружаем отзывы: {loading.join(', ')}</strong><p>От 10 секунд до 5 минут. Можно продолжать работу в кабинете.</p></div><Button variant="ghost" size="sm" onClick={finish}>Завершить в демо</Button></div>}
